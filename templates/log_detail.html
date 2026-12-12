@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block title %}Log #{{ e.log_id }}{% endblock %}
+{% block content %}
+<a href="{{ url_for('logs.search') }}" class="btn btn-sm btn-outline-secondary mb-3">← Back</a>
+<div class="card"><div class="card-header d-flex justify-content-between">
+  <span>Log entry #{{ e.log_id }}</span>
+  <span class="badge text-bg-{{ 'success' if ok else 'danger' }}">{{ 'Integrity OK' if ok else 'TAMPERED' }}</span></div>
+<div class="card-body"><dl class="row mb-0">
+  <dt class="col-sm-3">Time</dt><dd class="col-sm-9">{{ e.event_time }}</dd>
+  <dt class="col-sm-3">Event</dt><dd class="col-sm-9">{{ e.event_type.event_name }} <span class="text-muted">({{ e.event_type.category }}, {{ e.event_type.severity }})</span></dd>
+  <dt class="col-sm-3">Customer</dt><dd class="col-sm-9">{{ e.customer_id or '-' }}</dd>
+  <dt class="col-sm-3">IP / Device</dt><dd class="col-sm-9">{{ e.ip_address }} / {{ e.device }}</dd>
+  <dt class="col-sm-3">Channel</dt><dd class="col-sm-9">{{ e.channel }}</dd>
+  <dt class="col-sm-3">Result</dt><dd class="col-sm-9">{{ e.result }}</dd>
+  <dt class="col-sm-3">Details</dt><dd class="col-sm-9"><code>{{ e.details or '-' }}</code></dd>
+  {% if e.transaction %}
+  <dt class="col-sm-3">Transaction</dt><dd class="col-sm-9">{{ e.transaction.txn_type }} · {{ e.transaction.amount }} {{ e.transaction.currency }} · {{ e.transaction.txn_status }}</dd>
+  {% endif %}
+  <dt class="col-sm-3">SHA-256</dt><dd class="col-sm-9"><code class="small">{{ e.entry_hash }}</code></dd>
+</dl></div></div>
+{% endblock %}

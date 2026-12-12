@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h3 class="mb-4">Dashboard</h3>
+<div class="row g-3 mb-4">
+  {% for label, val, color in [('Total log entries', stats.total, 'primary'), ('Events today', stats.today, 'info'), ('Failures today', stats.failed_today, 'warning'), ('Open alerts', stats.open_alerts, 'danger')] %}
+  <div class="col-6 col-lg-3"><div class="card text-bg-{{ color }}"><div class="card-body"><div class="small">{{ label }}</div><div class="fs-2 fw-bold">{{ val }}</div></div></div></div>
+  {% endfor %}
+</div>
+<div class="row g-3">
+  <div class="col-lg-7"><div class="card"><div class="card-header">Events by type</div>
+    <table class="table table-sm mb-0"><tbody>
+      {% for name, n in by_type %}<tr><td>{{ name }}</td><td class="text-end">{{ n }}</td></tr>{% endfor %}
+    </tbody></table></div></div>
+  {% if g.user.has_permission('manage_users') %}
+  <div class="col-lg-5"><div class="card"><div class="card-header">Demo: simulate the e-banking platform</div><div class="card-body">
+    <form method="post" action="{{ url_for('admin.simulate') }}" class="d-flex gap-2">
+      <button name="scenario" value="normal" class="btn btn-outline-success">Normal events</button>
+      <button name="scenario" value="attack" class="btn btn-outline-danger">Failed-login attack</button>
+    </form></div></div></div>
+  {% endif %}
+</div>
+{% endblock %}

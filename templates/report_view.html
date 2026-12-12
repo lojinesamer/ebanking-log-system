@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}Report #{{ r.report_id }}{% endblock %}
+{% block content %}
+<a href="{{ url_for('reports.index') }}" class="btn btn-sm btn-outline-secondary mb-3">← Back</a>
+<h3 class="text-capitalize">{{ r.report_type }} report <small class="text-muted fs-6">{{ r.period_start }} → {{ r.period_end }}</small></h3>
+<p>Alerts raised in period: <strong>{{ alerts }}</strong> · <a href="{{ url_for('reports.download', report_id=r.report_id) }}">Download CSV</a></p>
+<table class="table table-sm bg-white w-auto"><thead class="table-light"><tr><th>Event type</th><th>Result</th><th class="text-end">Count</th></tr></thead><tbody>
+{% for name, res, n in rows %}<tr><td>{{ name }}</td><td>{{ res }}</td><td class="text-end">{{ n }}</td></tr>
+{% else %}<tr><td colspan="3" class="text-muted">No activity in this period.</td></tr>{% endfor %}</tbody></table>
+{% endblock %}

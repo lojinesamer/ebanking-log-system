@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block title %}Alerts{% endblock %}
+{% block content %}
+<h3 class="mb-3">Alerts</h3>
+<div class="table-responsive"><table class="table table-sm bg-white align-middle">
+<thead class="table-light"><tr><th>#</th><th>Rule</th><th>Triggering log</th><th>Created</th><th>Status</th><th>Assigned to</th><th></th></tr></thead><tbody>
+{% for a in alerts %}
+<tr><td>{{ a.alert_id }}</td><td>{{ a.rule.rule_name }}</td>
+<td><a href="{{ url_for('logs.detail', log_id=a.log_id) }}">#{{ a.log_id }}</a></td>
+<td>{{ a.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+<td><span class="badge text-bg-{{ {'Open':'danger','Investigating':'warning','Resolved':'success'}[a.status] }}">{{ a.status }}</span></td>
+<td>{{ a.assignee.full_name if a.assignee else '-' }}</td>
+<td class="text-nowrap">{% if g.user.has_permission('manage_alerts') and a.status != 'Resolved' %}
+ <form method="post" action="{{ url_for('alerts.assign', alert_id=a.alert_id) }}" class="d-inline"><button class="btn btn-sm btn-outline-primary">Take</button></form>
+ <form method="post" action="{{ url_for('alerts.resolve', alert_id=a.alert_id) }}" class="d-inline"><button class="btn btn-sm btn-outline-success">Resolve</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="7" class="text-center text-muted py-4">No alerts.</td></tr>{% endfor %}
+</tbody></table></div>
+<h5 class="mt-4">Active rules</h5>
+<ul class="list-group">{% for r in rules %}<li class="list-group-item">{{ r.rule_name }} <span class="text-muted small">({{ r.threshold_count }} × {{ r.event_type.event_name }} in {{ r.window_minutes }} min)</span></li>{% endfor %}</ul>
+{% endblock %}

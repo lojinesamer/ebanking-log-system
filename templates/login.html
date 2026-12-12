@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}Login{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-5 col-lg-4">
+  <div class="card shadow-sm"><div class="card-body p-4">
+    <h4 class="mb-3 text-center">Staff Login</h4>
+    <form method="post">
+      <div class="mb-3"><label class="form-label">Username</label><input name="username" class="form-control" required autofocus></div>
+      <div class="mb-3"><label class="form-label">Password</label><input name="password" type="password" class="form-control" required></div>
+      <button class="btn btn-primary w-100">Login</button>
+    </form>
+    <p class="text-muted small mt-3 mb-0">Sessions expire after 15 minutes of inactivity.</p>
+  </div></div>
+</div></div>
+{% endblock %}

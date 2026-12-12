@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block title %}Users{% endblock %}
+{% block content %}
+<h3 class="mb-3">Staff Accounts</h3>
+<table class="table table-sm bg-white align-middle"><thead class="table-light"><tr><th>Username</th><th>Name</th><th>Role</th><th>Status</th><th>Last login</th><th></th></tr></thead><tbody>
+{% for u in users %}<tr><td>{{ u.username }}</td><td>{{ u.full_name }}</td><td>{{ u.role.role_name }}</td>
+<td><span class="badge text-bg-{{ 'success' if u.status == 'Active' else 'secondary' }}">{{ u.status }}</span></td>
+<td>{{ u.last_login.strftime('%Y-%m-%d %H:%M') if u.last_login else '-' }}</td>
+<td>{% if u.user_id != g.user.user_id %}<form method="post" action="{{ url_for('admin.toggle_user', user_id=u.user_id) }}"><button class="btn btn-sm btn-outline-warning">{{ 'Suspend' if u.status == 'Active' else 'Activate' }}</button></form>{% endif %}</td></tr>{% endfor %}</tbody></table>
+<div class="card mt-4"><div class="card-header">Add user</div><div class="card-body">
+<form method="post" class="row g-2">
+  <div class="col-md-2"><input name="username" class="form-control" placeholder="Username" required></div>
+  <div class="col-md-3"><input name="full_name" class="form-control" placeholder="Full name" required></div>
+  <div class="col-md-3"><input name="email" type="email" class="form-control" placeholder="Email"></div>
+  <div class="col-md-2"><input name="password" type="password" class="form-control" placeholder="Password" required minlength="6"></div>
+  <div class="col-md-2"><select name="role_id" class="form-select">{% for r in roles %}<option value="{{ r.role_id }}">{{ r.role_name }}</option>{% endfor %}</select></div>
+  <div class="col-12"><button class="btn btn-primary">Create</button></div>
+</form></div></div>
+{% endblock %}

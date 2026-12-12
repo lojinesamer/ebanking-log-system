@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}Reports{% endblock %}
+{% block content %}
+<h3 class="mb-3">Reports</h3>
+{% if g.user.has_permission('generate_reports') %}
+<form method="post" action="{{ url_for('reports.generate') }}" class="d-flex gap-2 mb-4">
+  <select name="report_type" class="form-select w-auto"><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select>
+  <button class="btn btn-primary">Generate report</button></form>{% endif %}
+<table class="table table-sm bg-white"><thead class="table-light"><tr><th>#</th><th>Type</th><th>Period</th><th>Generated</th><th>By</th><th></th></tr></thead><tbody>
+{% for r in reports %}<tr><td>{{ r.report_id }}</td><td class="text-capitalize">{{ r.report_type }}</td><td>{{ r.period_start }} → {{ r.period_end }}</td>
+<td>{{ r.generated_at.strftime('%Y-%m-%d %H:%M') }}</td><td>{{ r.author.full_name }}</td>
+<td><a class="btn btn-sm btn-outline-primary" href="{{ url_for('reports.view', report_id=r.report_id) }}">View</a></td></tr>
+{% else %}<tr><td colspan="6" class="text-center text-muted py-4">No reports yet.</td></tr>{% endfor %}</tbody></table>
+{% endblock %}

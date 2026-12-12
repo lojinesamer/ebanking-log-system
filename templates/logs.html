@@ -1,0 +1,46 @@
+{% extends "base.html" %}{% block title %}Logs{% endblock %}
+{% macro sort_link(col, label) -%}
+  {%- set d = 'asc' if args.get('sort') == col and args.get('dir') != 'asc' else 'desc' -%}
+  <a class="text-decoration-none text-dark" href="{{ url_for('logs.search', **dict(args.to_dict(), sort=col, dir=d, page=1)) }}">{{ label }} ⇅</a>
+{%- endmacro %}
+{% block content %}
+<h3 class="mb-3">Log Search</h3>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-6 col-md-2"><label class="form-label small">From</label><input type="date" name="date_from" value="{{ args.get('date_from','') }}" class="form-control"></div>
+  <div class="col-6 col-md-2"><label class="form-label small">To</label><input type="date" name="date_to" value="{{ args.get('date_to','') }}" class="form-control"></div>
+  <div class="col-6 col-md-2"><label class="form-label small">Customer ID</label><input type="number" name="customer_id" value="{{ args.get('customer_id','') }}" class="form-control"></div>
+  <div class="col-6 col-md-3"><label class="form-label small">Event type</label>
+    <select name="event_type" class="form-select"><option value="">All</option>
+      {% for t in types %}<option {{ 'selected' if args.get('event_type') == t.event_name }}>{{ t.event_name }}</option>{% endfor %}</select></div>
+  <div class="col-6 col-md-1"><label class="form-label small">Result</label>
+    <select name="result" class="form-select"><option value="">All</option>
+      {% for r in ['Success','Failure'] %}<option {{ 'selected' if args.get('result') == r }}>{{ r }}</option>{% endfor %}</select></div>
+  <div class="col-6 col-md-2 d-flex align-items-end gap-2"><button class="btn btn-primary">Search</button><a href="{{ url_for('logs.search') }}" class="btn btn-outline-secondary">Reset</a></div>
+</form>
+<div class="d-flex justify-content-between align-items-center mb-2">
+  <span class="text-muted">{{ pag.total }} result(s)</span>
+  {% if g.user.has_permission('export_logs') %}
+  <div class="btn-group btn-group-sm">
+    <a class="btn btn-outline-dark" href="{{ url_for('logs.export', **dict(args.to_dict(), format='csv')) }}">Export CSV</a>
+    <a class="btn btn-outline-dark" href="{{ url_for('logs.export', **dict(args.to_dict(), format='pdf')) }}">Export PDF</a>
+  </div>{% endif %}
+</div>
+<div class="table-responsive"><table class="table table-sm table-hover bg-white align-middle">
+  <thead class="table-light"><tr>
+    <th>ID</th><th>{{ sort_link('event_time','Time') }}</th><th>{{ sort_link('event_type','Event') }}</th>
+    <th>{{ sort_link('customer_id','Customer') }}</th><th>IP</th><th>Channel</th><th>{{ sort_link('result','Result') }}</th><th></th></tr></thead>
+  <tbody>
+  {% for e in pag.items %}
+    <tr><td>{{ e.log_id }}</td><td>{{ e.event_time.strftime('%Y-%m-%d %H:%M:%S') }}</td><td>{{ e.event_type.event_name }}</td>
+      <td>{{ e.customer_id or '-' }}</td><td>{{ e.ip_address or '-' }}</td><td>{{ e.channel }}</td>
+      <td><span class="badge text-bg-{{ 'success' if e.result == 'Success' else 'danger' }}">{{ e.result }}</span>
+          {% if e.archive_id %}<span class="badge text-bg-secondary">archived</span>{% endif %}</td>
+      <td><a class="btn btn-sm btn-outline-primary" href="{{ url_for('logs.detail', log_id=e.log_id) }}">View</a></td></tr>
+  {% else %}<tr><td colspan="8" class="text-center text-muted py-4">No log entries match.</td></tr>{% endfor %}
+  </tbody></table></div>
+<nav><ul class="pagination pagination-sm">
+  {% if pag.has_prev %}<li class="page-item"><a class="page-link" href="{{ url_for('logs.search', **dict(args.to_dict(), page=pag.prev_num)) }}">Prev</a></li>{% endif %}
+  <li class="page-item disabled"><span class="page-link">Page {{ pag.page }} / {{ pag.pages or 1 }}</span></li>
+  {% if pag.has_next %}<li class="page-item"><a class="page-link" href="{{ url_for('logs.search', **dict(args.to_dict(), page=pag.next_num)) }}">Next</a></li>{% endif %}
+</ul></nav>
+{% endblock %}

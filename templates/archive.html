@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}Archive & Integrity{% endblock %}
+{% block content %}
+<h3 class="mb-3">Archive &amp; Integrity</h3>
+<div class="row g-3 mb-4">
+  <div class="col-md-6"><div class="card"><div class="card-body"><h5>Archive old logs</h5>
+    <p class="text-muted small">Entries older than {{ days }} days are exported to an archive file and flagged. They are never deleted.</p>
+    <form method="post"><button class="btn btn-primary">Run archive now</button></form></div></div></div>
+  <div class="col-md-6"><div class="card"><div class="card-body"><h5>Verify integrity</h5>
+    <p class="text-muted small">Recomputes the SHA-256 hash of every log entry to detect tampering.</p>
+    <form method="post" action="{{ url_for('admin.verify') }}"><button class="btn btn-outline-dark">Verify all logs</button></form></div></div></div>
+</div>
+<table class="table table-sm bg-white"><thead class="table-light"><tr><th>#</th><th>From</th><th>To</th><th>Created</th><th>Location</th></tr></thead><tbody>
+{% for a in archives %}<tr><td>{{ a.archive_id }}</td><td>{{ a.date_from }}</td><td>{{ a.date_to }}</td><td>{{ a.created_at.strftime('%Y-%m-%d %H:%M') }}</td><td class="small">{{ a.storage_location }}</td></tr>
+{% else %}<tr><td colspan="5" class="text-muted text-center py-3">No archives yet.</td></tr>{% endfor %}</tbody></table>
+{% endblock %}
